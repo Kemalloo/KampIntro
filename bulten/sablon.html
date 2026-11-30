@@ -1,0 +1,363 @@
+<title>Satır Arası Bülteni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Türkiye ve dünya ekonomisi, piyasalar, döviz, altın ve gayrimenkul üzerine günlük ve haftalık bülten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap">
+<style>
+/* Düzen: tek sütun okuma kolonu (~68 karakter), üstte yapışkan künye ve sekmeler; piyasa kartları ızgarada. */
+:root {
+  --zemin: #f3f5f4;
+  --yuzey: #ffffff;
+  --murekkep: #1c2426;
+  --soluk: #5b686b;
+  --cizgi: #dbe2e1;
+  --vurgu: #1f5c6b;
+  --vurgu-zemin: #e6f0f1;
+  --uyari-zemin: #f8efe4;
+  --uyari: #8a5a1c;
+  --art: #1d7547;
+  --azal: #ad3535;
+  --duz: #5b686b;
+  --govde-font: "Literata", Georgia, "Times New Roman", serif;
+  --arayuz-font: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --boyut: 1.075rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #121719; --yuzey: #192023; --murekkep: #d8dfde; --soluk: #93a1a3; --cizgi: #2a3437;
+    --vurgu: #86bfcc; --vurgu-zemin: #1a2c31; --uyari-zemin: #2b2419; --uyari: #e0b06e;
+    --art: #5fc28c; --azal: #e57d74; --duz: #93a1a3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --zemin: #121719; --yuzey: #192023; --murekkep: #d8dfde; --soluk: #93a1a3; --cizgi: #2a3437;
+  --vurgu: #86bfcc; --vurgu-zemin: #1a2c31; --uyari-zemin: #2b2419; --uyari: #e0b06e;
+  --art: #5fc28c; --azal: #e57d74; --duz: #93a1a3; color-scheme: dark;
+}
+:root[data-boyut="0"] { --boyut: 0.97rem; }
+:root[data-boyut="2"] { --boyut: 1.2rem; }
+:root[data-boyut="3"] { --boyut: 1.34rem; }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--zemin); color: var(--murekkep);
+  font-family: var(--arayuz-font); line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--yuzey);
+}
+a { color: var(--vurgu); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; border-radius: 3px; }
+
+/* Künye ve sekmeler */
+.kunye {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--yuzey); border-bottom: 1px solid var(--cizgi);
+}
+.kunye-ic {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0.7rem 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
+}
+.marka { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.marka b {
+  font-family: var(--govde-font); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em;
+}
+.marka span { color: var(--soluk); font-size: 0.8rem; white-space: nowrap; }
+.yazi-boyut { display: flex; gap: 0.25rem; }
+.yazi-boyut button, .filtre button {
+  font: 500 0.8rem var(--arayuz-font); color: var(--murekkep);
+  background: transparent; border: 1px solid var(--cizgi); border-radius: 6px;
+  padding: 0.25rem 0.55rem; cursor: pointer;
+}
+.yazi-boyut button:hover, .filtre button:hover { border-color: var(--vurgu); }
+.sekmeler { flex-basis: 100%; display: flex; gap: 1.4rem; margin-top: 0.35rem; overflow-x: auto; }
+.sekmeler a {
+  font-size: 0.92rem; font-weight: 500; color: var(--soluk); text-decoration: none;
+  padding: 0.5rem 0 0.6rem; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.sekmeler a[aria-current="page"] { color: var(--murekkep); border-bottom-color: var(--vurgu); }
+
+main {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 1.75rem 4rem;
+}
+
+/* Sayı başlığı */
+.ust-etiket {
+  margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--vurgu);
+}
+.sayi-bas h1 {
+  font-family: var(--govde-font); font-weight: 700; font-size: clamp(1.6rem, 4.6vw, 2.15rem);
+  line-height: 1.2; letter-spacing: -0.015em; margin: 0.4rem 0 0.6rem; text-wrap: balance;
+}
+.sayi-ozet {
+  font-family: var(--govde-font); font-size: calc(var(--boyut) * 1.06); line-height: 1.6;
+  color: var(--soluk); margin: 0 0 0.75rem;
+}
+.sayi-meta { font-size: 0.82rem; color: var(--soluk); margin: 0; }
+
+.icindekiler {
+  margin: 1.4rem 0 0.5rem; padding: 0.8rem 0; border-block: 1px solid var(--cizgi);
+}
+.icindekiler p { margin: 0 0 0.45rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); }
+.icindekiler ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.icindekiler a { font-size: 0.88rem; color: var(--murekkep); text-decoration: none; }
+.icindekiler a:hover { color: var(--vurgu); text-decoration: underline; }
+
+/* Gövde metni */
+.govde {
+  font-family: var(--govde-font); font-size: var(--boyut); line-height: 1.75;
+}
+.govde h2 {
+  font-family: var(--govde-font); font-weight: 700; font-size: 1.32em; line-height: 1.3;
+  margin: 2.4rem 0 0.7rem; text-wrap: balance; scroll-margin-top: 7rem;
+}
+.govde h3 {
+  font-family: var(--arayuz-font); font-weight: 600; font-size: 0.82em; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--soluk); margin: 1.7rem 0 0.4rem;
+}
+.govde p { margin: 0 0 1em; }
+.govde ul, .govde ol { margin: 0 0 1.1em; padding-left: 1.25em; }
+.govde li { margin-bottom: 0.5em; }
+.govde li::marker { color: var(--vurgu); }
+.govde strong { font-weight: 600; }
+.govde hr { border: 0; border-top: 1px solid var(--cizgi); margin: 2rem 0; }
+.govde code { font-family: var(--arayuz-font); font-size: 0.88em; }
+
+.not {
+  margin: 1.4rem 0; padding: 0.9rem 1.1rem; border-radius: 8px;
+  background: var(--yuzey); border: 1px solid var(--cizgi);
+}
+.not.satir-arasi { background: var(--vurgu-zemin); border-color: transparent; }
+.not.uyari { background: var(--uyari-zemin); border-color: transparent; }
+.not.uyari strong:first-child { color: var(--uyari); }
+.not.satir-arasi strong:first-child { color: var(--vurgu); }
+.not > :last-child { margin-bottom: 0; }
+
+/* Piyasa kartları */
+.piyasa {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem;
+  margin: 1rem 0 1.4rem; font-family: var(--arayuz-font);
+}
+.kart {
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 8px;
+  padding: 0.7rem 0.8rem; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem;
+}
+.k-etiket { font-size: 0.74rem; color: var(--soluk); font-weight: 500; letter-spacing: 0.02em; }
+.k-deger { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; overflow-wrap: anywhere; }
+.k-degisim { font-size: 0.82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kart.art .k-degisim { color: var(--art); }
+.kart.azal .k-degisim { color: var(--azal); }
+.kart.duz .k-degisim { color: var(--duz); }
+.k-not { font-size: 0.72rem; color: var(--soluk); line-height: 1.35; margin-top: 0.15rem; }
+
+/* Tablolar */
+.tablo-kap { overflow-x: auto; margin: 0.8rem 0 1.4rem; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--yuzey); }
+table { border-collapse: collapse; width: 100%; font-family: var(--arayuz-font); font-size: 0.86rem; line-height: 1.45; }
+th { text-align: left; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soluk); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--cizgi); }
+td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--cizgi); vertical-align: top; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+.t-gun { white-space: nowrap; font-weight: 600; }
+.t-saat { white-space: nowrap; color: var(--soluk); }
+.t-bek { color: var(--soluk); min-width: 9rem; }
+
+/* Arşiv */
+.arsiv-bas h1 { font-family: var(--govde-font); font-size: 1.8rem; margin: 0.3rem 0 0.4rem; }
+.arsiv-bas p { color: var(--soluk); margin: 0 0 1.2rem; }
+.arsiv-arac { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.4rem; }
+.arsiv-arac input {
+  flex: 1 1 14rem; min-width: 0; font: 400 0.95rem var(--arayuz-font); color: var(--murekkep);
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.5rem 0.7rem;
+}
+.filtre { display: flex; gap: 0.3rem; }
+.filtre button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: var(--yuzey); }
+.ay h2 { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); margin: 1.6rem 0 0.3rem; }
+.ay ul { list-style: none; margin: 0; padding: 0; }
+.ay li { border-bottom: 1px solid var(--cizgi); }
+.ay a { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.2rem 0.9rem; padding: 0.75rem 0; text-decoration: none; color: var(--murekkep); }
+.ay a:hover .a-baslik { color: var(--vurgu); text-decoration: underline; }
+.a-tarih { font-size: 0.8rem; color: var(--soluk); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+.a-tur { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vurgu); }
+.a-baslik { font-family: var(--govde-font); font-weight: 600; font-size: 1rem; line-height: 1.35; min-width: 0; }
+.a-ozet { grid-column: 2; font-size: 0.85rem; color: var(--soluk); line-height: 1.45; }
+
+.bos { padding: 2rem 0; color: var(--soluk); font-family: var(--govde-font); font-size: 1.05rem; }
+.geri { display: inline-block; margin-bottom: 1.2rem; font-size: 0.88rem; }
+.alt { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--cizgi); font-size: 0.8rem; color: var(--soluk); line-height: 1.55; }
+
+@media (max-width: 30rem) {
+  .ay a { grid-template-columns: 1fr; }
+  .a-ozet { grid-column: 1; }
+  .marka span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+
+<header class="kunye">
+  <div class="kunye-ic">
+    <div class="marka"><b>Satır Arası</b><span>Ekonomi · Piyasalar · Türkiye ve dünya</span></div>
+    <div class="yazi-boyut" role="group" aria-label="Yazı boyutu">
+      <button type="button" id="kucult" aria-label="Yazıyı küçült">A−</button>
+      <button type="button" id="buyut" aria-label="Yazıyı büyüt">A+</button>
+    </div>
+    <nav class="sekmeler" aria-label="Bölümler">
+      <a href="#gunluk" data-sekme="gunluk">Günlük</a>
+      <a href="#haftalik" data-sekme="haftalik">Haftalık</a>
+      <a href="#arsiv" data-sekme="arsiv">Arşiv</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="v-gunluk" data-gorunum="gunluk">{{GUNLUK}}</section>
+  <section id="v-haftalik" data-gorunum="haftalik" hidden>{{HAFTALIK}}</section>
+  <section id="v-arsiv" data-gorunum="arsiv" hidden>
+    <div class="arsiv-bas">
+      <p class="ust-etiket">Arşiv</p>
+      <h1>Geçmiş sayılar</h1>
+      <p>Tüm günlük bültenler ve haftalık değerlendirmeler, en yeniden eskiye.</p>
+    </div>
+    <div class="arsiv-arac">
+      <input id="ara" type="search" aria-label="Arşivde ara" placeholder="Başlık veya özette ara (ör. TCMB, altın, konut)" autocomplete="off">
+      <div class="filtre" role="group" aria-label="Tür">
+        <button type="button" data-filtre="hepsi" aria-pressed="true">Tümü</button>
+        <button type="button" data-filtre="gunluk" aria-pressed="false">Günlük</button>
+        <button type="button" data-filtre="haftalik" aria-pressed="false">Haftalık</button>
+      </div>
+    </div>
+    <div id="arsiv-liste"></div>
+  </section>
+  <section id="v-okuyucu" data-gorunum="okuyucu" hidden>
+    <a class="geri" href="#arsiv">← Arşive dön</a>
+    <div id="okuyucu-ic"></div>
+  </section>
+  <footer class="alt">
+    Son güncelleme: {{GUNCELLEME}}. Günlük bülten her akşam 22:00'den sonra, haftalık değerlendirme cumartesi sabahı 08:00'e kadar yenilenir (Türkiye saati).
+    Rakamlar derleme anındaki verilerdir; kaynaklar her sayının sonunda listelenir. Bu bülten yatırım tavsiyesi değildir.
+  </footer>
+</main>
+
+<script id="liste-veri" type="application/json">{{LISTE}}</script>
+<script>
+(function () {
+  var GUNLUK_ID = "{{GUNLUK_ID}}";
+  var HAFTALIK_ID = "{{HAFTALIK_ID}}";
+  var liste = [];
+  try { liste = JSON.parse(document.getElementById("liste-veri").textContent); } catch (e) {}
+  var AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  var kok = document.documentElement;
+
+  // Yazı boyutu (yalnızca bu tarayıcıda hatırlanır)
+  var boyut = 1;
+  try { var b = localStorage.getItem("sa-boyut"); if (b !== null) boyut = Math.max(0, Math.min(3, +b)); } catch (e) {}
+  function boyutUygula() {
+    kok.setAttribute("data-boyut", String(boyut));
+    try { localStorage.setItem("sa-boyut", String(boyut)); } catch (e) {}
+  }
+  boyutUygula();
+  document.getElementById("kucult").addEventListener("click", function () { boyut = Math.max(0, boyut - 1); boyutUygula(); });
+  document.getElementById("buyut").addEventListener("click", function () { boyut = Math.min(3, boyut + 1); boyutUygula(); });
+
+  // Görünümler
+  var gorunumler = document.querySelectorAll("[data-gorunum]");
+  function goster(ad, sekme) {
+    gorunumler.forEach(function (g) { g.hidden = g.getAttribute("data-gorunum") !== ad; });
+    document.querySelectorAll(".sekmeler a").forEach(function (a) {
+      if (a.getAttribute("data-sekme") === sekme) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  var onbellek = {};
+  function sayiAc(id) {
+    var kayit = liste.find(function (s) { return s.id === id; });
+    var sekme = kayit && kayit.tur === "haftalik" ? "haftalik" : (id.charAt(0) === "h" ? "haftalik" : "gunluk");
+    var ic = document.getElementById("okuyucu-ic");
+    goster("okuyucu", sekme);
+    window.scrollTo(0, 0);
+    if (onbellek[id]) { ic.innerHTML = onbellek[id]; return; }
+    ic.innerHTML = '<div class="bos"><p>Sayı yükleniyor…</p></div>';
+    fetch("arsiv/" + id + ".json")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (s) { onbellek[id] = s.html; ic.innerHTML = s.html; })
+      .catch(function () {
+        ic.innerHTML = '<div class="bos"><p>Bu sayı şu an yüklenemedi. Sayfayı yenileyip tekrar deneyin ya da arşivden başka bir sayı seçin.</p></div>';
+      });
+  }
+
+  function yonlendir() {
+    var h = (location.hash || "").slice(1);
+    if (h === "haftalik") { goster("haftalik", "haftalik"); return; }
+    if (h === "arsiv") { goster("arsiv", "arsiv"); return; }
+    if (/^[gh]-\d{4}-\d{2}-\d{2}$/.test(h)) {
+      if (h === GUNLUK_ID) { goster("gunluk", "gunluk"); return; }
+      if (h === HAFTALIK_ID) { goster("haftalik", "haftalik"); return; }
+      sayiAc(h); return;
+    }
+    goster("gunluk", "gunluk");
+  }
+  window.addEventListener("hashchange", function () { yonlendir(); window.scrollTo(0, 0); });
+
+  // İçindekiler: hash'i değiştirmeden bölüme kaydır
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-hedef]");
+    if (!a) return;
+    e.preventDefault();
+    var makale = a.closest("article");
+    var hedef = makale && makale.querySelector('[data-bolum="' + a.getAttribute("data-hedef") + '"]');
+    if (hedef) hedef.scrollIntoView({ block: "start" });
+  });
+
+  // Arşiv listesi
+  var filtre = "hepsi";
+  var ara = document.getElementById("ara");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function kucuk(s) { return String(s).toLocaleLowerCase("tr"); }
+  function arsivCiz() {
+    var q = kucuk(ara.value.trim());
+    var gruplar = {};
+    var sira = [];
+    liste.forEach(function (s) {
+      if (filtre !== "hepsi" && s.tur !== filtre) return;
+      if (q && kucuk(s.baslik + " " + s.ozet).indexOf(q) === -1) return;
+      var p = s.tarih.split("-");
+      var anahtar = AYLAR[+p[1] - 1] + " " + p[0];
+      if (!gruplar[anahtar]) { gruplar[anahtar] = []; sira.push(anahtar); }
+      gruplar[anahtar].push(s);
+    });
+    var hedef = document.getElementById("arsiv-liste");
+    if (!sira.length) { hedef.innerHTML = '<div class="bos"><p>Aramanızla eşleşen sayı yok.</p></div>'; return; }
+    hedef.innerHTML = sira.map(function (ay) {
+      return '<div class="ay"><h2>' + esc(ay) + "</h2><ul>" + gruplar[ay].map(function (s) {
+        var p = s.tarih.split("-");
+        return '<li><a href="#' + esc(s.id) + '"><span class="a-tarih"><span class="a-tur">' +
+          (s.tur === "haftalik" ? "Haftalık" : "Günlük") + "</span>" + (+p[2]) + " " + AYLAR[+p[1] - 1] +
+          '</span><span class="a-baslik">' + esc(s.baslik) + '</span><span class="a-ozet">' + esc(s.ozet) + "</span></a></li>";
+      }).join("") + "</ul></div>";
+    }).join("");
+  }
+  ara.addEventListener("input", arsivCiz);
+  document.querySelectorAll("[data-filtre]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      filtre = btn.getAttribute("data-filtre");
+      document.querySelectorAll("[data-filtre]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      arsivCiz();
+    });
+  });
+
+  arsivCiz();
+  yonlendir();
+})();
+</script>

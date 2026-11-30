@@ -1,0 +1,406 @@
+<title>Satır Arası Bülteni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Türkiye ve dünya ekonomisi, piyasalar, döviz, altın ve gayrimenkul üzerine günlük ve haftalık bülten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap">
+<style>
+/* Düzen: tek sütun okuma kolonu (~68 karakter), üstte yapışkan künye ve sekmeler; piyasa kartları ızgarada. */
+:root {
+  --zemin: #f3f5f4;
+  --yuzey: #ffffff;
+  --murekkep: #1c2426;
+  --soluk: #5b686b;
+  --cizgi: #dbe2e1;
+  --vurgu: #1f5c6b;
+  --vurgu-zemin: #e6f0f1;
+  --uyari-zemin: #f8efe4;
+  --uyari: #8a5a1c;
+  --art: #1d7547;
+  --azal: #ad3535;
+  --duz: #5b686b;
+  --govde-font: "Literata", Georgia, "Times New Roman", serif;
+  --arayuz-font: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --boyut: 1.075rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --zemin: #121719; --yuzey: #192023; --murekkep: #d8dfde; --soluk: #93a1a3; --cizgi: #2a3437;
+    --vurgu: #86bfcc; --vurgu-zemin: #1a2c31; --uyari-zemin: #2b2419; --uyari: #e0b06e;
+    --art: #5fc28c; --azal: #e57d74; --duz: #93a1a3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --zemin: #121719; --yuzey: #192023; --murekkep: #d8dfde; --soluk: #93a1a3; --cizgi: #2a3437;
+  --vurgu: #86bfcc; --vurgu-zemin: #1a2c31; --uyari-zemin: #2b2419; --uyari: #e0b06e;
+  --art: #5fc28c; --azal: #e57d74; --duz: #93a1a3; color-scheme: dark;
+}
+:root[data-boyut="0"] { --boyut: 0.97rem; }
+:root[data-boyut="2"] { --boyut: 1.2rem; }
+:root[data-boyut="3"] { --boyut: 1.34rem; }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--zemin); color: var(--murekkep);
+  font-family: var(--arayuz-font); line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--yuzey);
+}
+a { color: var(--vurgu); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; border-radius: 3px; }
+
+/* Künye ve sekmeler */
+.kunye {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--yuzey); border-bottom: 1px solid var(--cizgi);
+}
+.kunye-ic {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0.7rem 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
+}
+.marka { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+.marka b {
+  font-family: var(--govde-font); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em;
+}
+.marka span { color: var(--soluk); font-size: 0.8rem; white-space: nowrap; }
+.yazi-boyut { display: flex; gap: 0.25rem; }
+.yazi-boyut button, .filtre button {
+  font: 500 0.8rem var(--arayuz-font); color: var(--murekkep);
+  background: transparent; border: 1px solid var(--cizgi); border-radius: 6px;
+  padding: 0.25rem 0.55rem; cursor: pointer;
+}
+.yazi-boyut button:hover, .filtre button:hover { border-color: var(--vurgu); }
+.sekmeler { flex-basis: 100%; display: flex; gap: 1.4rem; margin-top: 0.35rem; overflow-x: auto; }
+.sekmeler a {
+  font-size: 0.92rem; font-weight: 500; color: var(--soluk); text-decoration: none;
+  padding: 0.5rem 0 0.6rem; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.sekmeler a[aria-current="page"] { color: var(--murekkep); border-bottom-color: var(--vurgu); }
+
+main {
+  max-width: 46rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 1.75rem 4rem;
+}
+
+/* Sayı başlığı */
+.ust-etiket {
+  margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--vurgu);
+}
+.sayi-bas h1 {
+  font-family: var(--govde-font); font-weight: 700; font-size: clamp(1.6rem, 4.6vw, 2.15rem);
+  line-height: 1.2; letter-spacing: -0.015em; margin: 0.4rem 0 0.6rem; text-wrap: balance;
+}
+.sayi-ozet {
+  font-family: var(--govde-font); font-size: calc(var(--boyut) * 1.06); line-height: 1.6;
+  color: var(--soluk); margin: 0 0 0.75rem;
+}
+.sayi-meta { font-size: 0.82rem; color: var(--soluk); margin: 0; }
+
+.icindekiler {
+  margin: 1.4rem 0 0.5rem; padding: 0.8rem 0; border-block: 1px solid var(--cizgi);
+}
+.icindekiler p { margin: 0 0 0.45rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); }
+.icindekiler ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.icindekiler a { font-size: 0.88rem; color: var(--murekkep); text-decoration: none; }
+.icindekiler a:hover { color: var(--vurgu); text-decoration: underline; }
+
+/* Gövde metni */
+.govde {
+  font-family: var(--govde-font); font-size: var(--boyut); line-height: 1.75;
+}
+.govde h2 {
+  font-family: var(--govde-font); font-weight: 700; font-size: 1.32em; line-height: 1.3;
+  margin: 2.4rem 0 0.7rem; text-wrap: balance; scroll-margin-top: 7rem;
+}
+.govde h3 {
+  font-family: var(--arayuz-font); font-weight: 600; font-size: 0.82em; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--soluk); margin: 1.7rem 0 0.4rem;
+}
+.govde p { margin: 0 0 1em; }
+.govde ul, .govde ol { margin: 0 0 1.1em; padding-left: 1.25em; }
+.govde li { margin-bottom: 0.5em; }
+.govde li::marker { color: var(--vurgu); }
+.govde strong { font-weight: 600; }
+.govde hr { border: 0; border-top: 1px solid var(--cizgi); margin: 2rem 0; }
+.govde code { font-family: var(--arayuz-font); font-size: 0.88em; }
+
+.not {
+  margin: 1.4rem 0; padding: 0.9rem 1.1rem; border-radius: 8px;
+  background: var(--yuzey); border: 1px solid var(--cizgi);
+}
+.not.satir-arasi { background: var(--vurgu-zemin); border-color: transparent; }
+.not.uyari { background: var(--uyari-zemin); border-color: transparent; }
+.not.uyari strong:first-child { color: var(--uyari); }
+.not.satir-arasi strong:first-child { color: var(--vurgu); }
+.not > :last-child { margin-bottom: 0; }
+
+/* Piyasa kartları */
+.piyasa {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem;
+  margin: 1rem 0 1.4rem; font-family: var(--arayuz-font);
+}
+.kart {
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 8px;
+  padding: 0.7rem 0.8rem; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem;
+}
+.k-etiket { font-size: 0.74rem; color: var(--soluk); font-weight: 500; letter-spacing: 0.02em; }
+.k-deger { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; overflow-wrap: anywhere; }
+.k-degisim { font-size: 0.82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kart.art .k-degisim { color: var(--art); }
+.kart.azal .k-degisim { color: var(--azal); }
+.kart.duz .k-degisim { color: var(--duz); }
+.k-not { font-size: 0.72rem; color: var(--soluk); line-height: 1.35; margin-top: 0.15rem; }
+
+/* Tablolar */
+.tablo-kap { overflow-x: auto; margin: 0.8rem 0 1.4rem; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--yuzey); }
+table { border-collapse: collapse; width: 100%; font-family: var(--arayuz-font); font-size: 0.86rem; line-height: 1.45; }
+th { text-align: left; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soluk); padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--cizgi); }
+td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--cizgi); vertical-align: top; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+.t-gun { white-space: nowrap; font-weight: 600; }
+.t-saat { white-space: nowrap; color: var(--soluk); }
+.t-bek { color: var(--soluk); min-width: 9rem; }
+
+/* Arşiv */
+.arsiv-bas h1 { font-family: var(--govde-font); font-size: 1.8rem; margin: 0.3rem 0 0.4rem; }
+.arsiv-bas p { color: var(--soluk); margin: 0 0 1.2rem; }
+.arsiv-arac { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.4rem; }
+.arsiv-arac input {
+  flex: 1 1 14rem; min-width: 0; font: 400 0.95rem var(--arayuz-font); color: var(--murekkep);
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 6px; padding: 0.5rem 0.7rem;
+}
+.filtre { display: flex; gap: 0.3rem; }
+.filtre button[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: var(--yuzey); }
+.ay h2 { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); margin: 1.6rem 0 0.3rem; }
+.ay ul { list-style: none; margin: 0; padding: 0; }
+.ay li { border-bottom: 1px solid var(--cizgi); }
+.ay a { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.2rem 0.9rem; padding: 0.75rem 0; text-decoration: none; color: var(--murekkep); }
+.ay a:hover .a-baslik { color: var(--vurgu); text-decoration: underline; }
+.a-tarih { font-size: 0.8rem; color: var(--soluk); font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+.a-tur { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--vurgu); }
+.a-baslik { font-family: var(--govde-font); font-weight: 600; font-size: 1rem; line-height: 1.35; min-width: 0; }
+.a-ozet { grid-column: 2; font-size: 0.85rem; color: var(--soluk); line-height: 1.45; }
+
+.bos { padding: 2rem 0; color: var(--soluk); font-family: var(--govde-font); font-size: 1.05rem; }
+.geri { display: inline-block; margin-bottom: 1.2rem; font-size: 0.88rem; }
+.alt { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--cizgi); font-size: 0.8rem; color: var(--soluk); line-height: 1.55; }
+
+@media (max-width: 30rem) {
+  .ay a { grid-template-columns: 1fr; }
+  .a-ozet { grid-column: 1; }
+  .marka span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+
+<header class="kunye">
+  <div class="kunye-ic">
+    <div class="marka"><b>Satır Arası</b><span>Ekonomi · Piyasalar · Türkiye ve dünya</span></div>
+    <div class="yazi-boyut" role="group" aria-label="Yazı boyutu">
+      <button type="button" id="kucult" aria-label="Yazıyı küçült">A−</button>
+      <button type="button" id="buyut" aria-label="Yazıyı büyüt">A+</button>
+    </div>
+    <nav class="sekmeler" aria-label="Bölümler">
+      <a href="#gunluk" data-sekme="gunluk">Günlük</a>
+      <a href="#haftalik" data-sekme="haftalik">Haftalık</a>
+      <a href="#arsiv" data-sekme="arsiv">Arşiv</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="v-gunluk" data-gorunum="gunluk"><article class="sayi" data-sayi="g-2026-11-30"><header class="sayi-bas"><p class="ust-etiket">Günlük bülten</p><h1>Faiz %36, fonlama %39: Merkez Bankası indirim yapmadan sıkılaştırdı</h1><p class="sayi-ozet">Borsa yatay-eksi kapandı, dolar 50,8 TL'de sakin. Asıl hikâye, TCMB'nin repo ihalelerini durdurmasıyla fiilen pahalanan fonlama ve eriyen rezervler. Yarın büyüme, perşembe enflasyon verisi geliyor.</p><p class="sayi-meta"><time datetime="2026-11-30">30 Kasım 2026, Pazartesi</time> · yaklaşık 10 dk okuma</p></header><nav class="icindekiler" aria-label="Bu sayıda"><p>Bu sayıda</p><ol><li><a href="#g-2026-11-30" data-hedef="gunun-ozeti">Günün özeti</a></li><li><a href="#g-2026-11-30" data-hedef="turkiye-ekonomisi-ve-para-politikasi">Türkiye ekonomisi ve para politikası</a></li><li><a href="#g-2026-11-30" data-hedef="borsa-istanbul">Borsa İstanbul</a></li><li><a href="#g-2026-11-30" data-hedef="doviz-ve-degerli-madenler">Döviz ve değerli madenler</a></li><li><a href="#g-2026-11-30" data-hedef="gayrimenkul">Gayrimenkul</a></li><li><a href="#g-2026-11-30" data-hedef="dunya">Dünya</a></li><li><a href="#g-2026-11-30" data-hedef="bu-hafta-ve-sonrasi">Bu hafta ve sonrası</a></li><li><a href="#g-2026-11-30" data-hedef="kaynaklar">Kaynaklar</a></li></ol></nav><div class="govde"><h2 data-bolum="gunun-ozeti">Günün özeti</h2>
+<ul><li><strong>Borsa İstanbul</strong> cuma günkü %2,2'lik yükselişin ardından kâr satışıyla günü <strong>%0,29 düşüşle 10.944,88</strong> puandan kapattı. Endeksteki 100 hisseden 76'sı geriledi.</li><li><strong>Dolar/TL 50,81</strong> ile yatay, <strong>euro/TL</strong> küresel dolar güçlenmesiyle <strong>55,4</strong> civarına geriledi. <strong>Gram altın</strong> onstaki toparlanmayla yeniden <strong>6.000 TL</strong> sınırına yaklaştı.</li><li><strong>TCMB</strong>, 26 Kasım akşamı bir hafta vadeli repo ihalelerine ara verdi. Politika faizi kâğıt üzerinde %36, ama bankalar artık <strong>%39'dan</strong> fonlanıyor. Bu, fiilen <strong>3 puanlık sıkılaştırma</strong> anlamına geliyor.</li><li><strong>TCMB Başkanı Karahan</strong>, rezervlerdeki sert düşüşü altın fiyatlarının gerilemesine ve küresel teminat çağrılarına bağladı; hanehalkının TL talebinin "güçlü" olduğunu söyledi.</li><li><strong>Dünyada</strong> gözler 9 Aralık'taki Fed kararında: piyasalar 25 baz puanlık <strong>faiz artırımını</strong> neredeyse kesin görüyor. Brent petrol kasımda yaklaşık %20 değer kaybıyla Haziran'dan bu yana ilk aylık düşüşüne gidiyor.</li></ul>
+<div class="piyasa"><div class="kart azal"><div class="k-etiket">BIST 100</div><div class="k-deger">10.944,88</div><div class="k-degisim"><span aria-hidden="true">▼</span> −%0,29</div><div class="k-not">Gün içi 10.931 – 11.119</div></div><div class="kart art"><div class="k-etiket">Dolar/TL</div><div class="k-deger">50,81</div><div class="k-degisim"><span aria-hidden="true">▲</span> +%0,1</div><div class="k-not">18:30 itibarıyla</div></div><div class="kart azal"><div class="k-etiket">Euro/TL</div><div class="k-deger">55,38</div><div class="k-degisim"><span aria-hidden="true">▼</span> −%0,4</div><div class="k-not">Dolar küresel olarak güçlü</div></div><div class="kart art"><div class="k-etiket">Gram altın</div><div class="k-deger">≈5.992 TL</div><div class="k-degisim"><span aria-hidden="true">▲</span> +%0,9</div><div class="k-not">Kaynağa göre 5.970 – 6.025</div></div><div class="kart art"><div class="k-etiket">Ons altın</div><div class="k-deger">≈3.660 $</div><div class="k-degisim"><span aria-hidden="true">▲</span> +%2</div><div class="k-not">Ocak zirvesinin (≈5.595 $) %30+ altında</div></div><div class="kart duz"><div class="k-etiket">Brent petrol</div><div class="k-deger">≈92 $</div><div class="k-degisim">—</div><div class="k-not">Kasımda ≈%20 düşüş</div></div><div class="kart duz"><div class="k-etiket">ABD 10 yıllık</div><div class="k-deger">≈%4,94</div><div class="k-degisim">—</div><div class="k-not">Fed artırımı fiyatlanıyor</div></div><div class="kart duz"><div class="k-etiket">Politika faizi</div><div class="k-deger">%36</div><div class="k-degisim">fiili %39</div><div class="k-not">Repo ihalesi durduruldu</div></div></div>
+<aside class="not"><p><strong>Not:</strong> Kur ve altın rakamları gün içi farklı saatlerde farklı kaynaklardan derlendi; kapalı çarşı ve banka fiyatları birkaç lira farklı olabilir.</p></aside>
+<h2 data-bolum="turkiye-ekonomisi-ve-para-politikasi">Türkiye ekonomisi ve para politikası</h2>
+<h3>Merkez Bankası faizi değiştirmeden fonlamayı pahalılaştırdı</h3>
+<p>TCMB 26 Kasım akşamı, bir hafta vadeli repo ihalelerine <strong>geçici olarak ve dönüş tarihi vermeden</strong> ara verdi. Politika faizi %36'da duruyor; ancak ihale olmadığı için bankalar Merkez Bankası'ndan <strong>%39'luk gecelik borç verme oranıyla</strong> para çekmek zorunda. Bu yıl ikinci kez başvurulan bir araç: ilki 1 Mart'taydı.</p>
+<p>Ekonomistlerin ortak okuması, bunun bir <strong>"örtülü faiz artışı"</strong> olduğu:</p>
+<ul><li><strong>Hakan Kara</strong>, adımın fonlama maliyetinde 3 puanlık artış anlamına geldiğini söyledi ve Hazine ile koordineli bir <strong>mevduat stopajı indiriminin</strong> de gündemde olduğunu aktardı.</li><li><strong>Selva Demiralp</strong>, kararın TCMB'nin finansal istikrar risklerini reel sektördeki yavaşlamadan daha acil gördüğünü gösterdiğini, bu nedenle <strong>aralıkta faiz indiriminin büyük ihtimalle olmayacağını</strong> değerlendirdi.</li><li><strong>Atilla Yeşilada</strong> adımı "arka kapıdan parasal sıkılaştırma" olarak nitelendirdi.</li><li><strong>JPMorgan</strong> (Fatih Akçelik) aralık ve ocak için beklediği 100'er baz puanlık indirimlerden vazgeçti; indirimlerin 2027'nin ilk aylarında, büyük olasılıkla <strong>martta</strong> yeniden başlamasını bekliyor.</li></ul>
+<p>Karşılaştırma için: Kasım ayı Piyasa Katılımcıları Anketi, 10 Aralık toplantısı için <strong>%35</strong> politika faizi bekliyordu (100 baz puan indirim). Ancak anket bu adımdan önce yapılmıştı.</p>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> 10 Aralık'ta asıl soru faizin %36'dan %35'e inip inmeyeceği değil, <strong>repo ihalelerinin ne zaman yeniden açılacağı</strong>. İhaleler kapalı kaldığı sürece kâğıt üzerindeki bir indirim fonlama maliyetini değiştirmez. Mevduat stopajında olası bir indirim ise TL mevduatı cazip tutmaya yönelik ikinci bir hamle olur. Bu ikisi birlikte gelirse, TCMB "indirim döngüsü sürüyor" görüntüsünü korurken sıkı duruşu sürdürüyor demektir.</p></aside>
+<h3>Rezervlerde sert erime ve Karahan'ın açıklaması</h3>
+<p>TCMB Başkanı <strong>Fatih Karahan</strong> 29 Kasım'da Londra'daki yatırımcı toplantısında rezervlerdeki düşüşün üç nedenini sıraladı: <strong>altın fiyatlarındaki gerileme</strong>, <strong>küresel portföy hareketleri</strong> ve <strong>şirketlerin döviz talebi</strong>. Karahan'a göre bazı yabancı yatırımcılar, başka piyasalardaki zararları için gelen <strong>teminat çağrılarını</strong> karşılamak üzere Türkiye'deki varlıklarını sattı. Bu satışlar da istatistiklere Türkiye'den portföy çıkışı olarak yansıdı.</p>
+<p>Karahan'ın asıl vurgusu ise şuydu: <em>"Rezerv görünümünde bizim için en önemli unsur yurt içi yerleşiklerin, özellikle de hanehalkının Türk lirası talebi. Son veriler bu talebin istikrarlı ve güçlü bir şekilde devam ettiğini gösteriyor."</em> Karahan geçen hafta TL talebini desteklemek için "proaktif adımlar" atıldığını da söyledi.</p>
+<p>Rakamlar düşüşün boyutunu gösteriyor:</p>
+<ul><li><strong>Brüt rezervler</strong> 20 Kasım haftasında bir haftada yaklaşık 17 milyar dolar azalarak <strong>≈141,9 milyar dolara</strong> indi.</li><li><strong>Swap hariç net rezerv</strong>, TCMB'nin Londra sunumuna göre 20 Kasım itibarıyla <strong>11,8 milyar dolar</strong>. <strong>Commerzbank</strong>'ın günlük hesaplamaları ise 23 Kasım itibarıyla bu rakamın <strong>4,1 milyar dolara</strong> kadar indiğine işaret ediyor.</li><li>Yabancılar 20 Kasım haftasında devlet tahvillerinde yaklaşık <strong>463 milyon dolarlık</strong> net satış yaptı.</li></ul>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> TCMB rezervlerinin önemli bir kısmı altın. Ons fiyatı yılın zirvesinden %30'dan fazla düştüğünde brüt rezerv, tek dolar satılmasa bile mekanik olarak küçülüyor. Bu yüzden Karahan dikkati <strong>yurt içi dolarlaşmaya</strong> çekiyor: hanehalkı dövize kaçmadıkça sorun yönetilebilir. Bunu test etmenin yolu her perşembe açıklanan haftalık menkul kıymet ve yurt içi yerleşiklerin döviz mevduatı verileri. Önümüzdeki iki haftada hanehalkı döviz mevduatında belirgin bir artış görülürse tablo değişir.</p></aside>
+<h3>Enflasyon ve büyüme: haftanın iki büyük verisi</h3>
+<ul><li><strong>Yarın (1 Aralık, 10:00)</strong> TÜİK üçüncü çeyrek büyümesini açıklayacak. AA Finans anketine katılan 20 ekonomistin ortanca beklentisi <strong>yıllık %2,7</strong> (tahmin aralığı %1,8 ile %3,8). Önceki çeyrekler: 1. çeyrek %2,6, 2. çeyrek %2,3.</li><li><strong>Perşembe (3 Aralık, 10:00)</strong> kasım enflasyonu açıklanacak. TCMB 12 Kasım'daki Enflasyon Raporu'nda <strong>2026 yıl sonu tahminini %28'den %29,5'e</strong>, 2027 tahminini <strong>%15'ten %21'e</strong> yükseltmişti. Piyasa katılımcılarının yıl sonu beklentisi %30,04, 12 ay sonrası beklentisi %24,04.</li></ul>
+<h3>Enerji arz güvenliği</h3>
+<p>Reuters'ın haberine göre Türkiye, <strong>İran ile uzun vadeli doğal gaz ithalat anlaşmasını</strong> uzattı. Ayrıca <strong>Rusya ile gaz tedarik kontratının uzatıldığı ve yeni bir LNG tedarik anlaşması</strong> imzalandığı bildirildi. Petrol fiyatlarının geriliyor olması, İran savaşı sürerken Türkiye'nin enerji faturası açısından olumlu bir gelişme.</p>
+<h2 data-bolum="borsa-istanbul">Borsa İstanbul</h2>
+<p>BIST 100 güne yükselişle başlayıp gün içinde <strong>11.118</strong> puanı gördü, ancak öğleden sonra satış baskısıyla <strong>10.944,88</strong>'e geriledi. Gün içi zirveden yaklaşık 175 puanlık bu geri çekilme, cuma günkü sert yükselişin ardından gelen bir <strong>kâr realizasyonu</strong> görüntüsü veriyor. BIST 100 hisselerinde işlem hacmi <strong>125,3 milyar TL</strong> oldu. Yükselenler arasında <strong>BINHO</strong> ve <strong>EREGL</strong>, düşenler arasında <strong>SOKM</strong> ve <strong>AKSA</strong> öne çıktı.</p>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> Fonlama maliyetinin %39'a çıkması, özellikle <strong>bankacılık hisseleri</strong> için iki yönlü. Kısa vadede mevduat maliyeti artar ve marjlar baskılanır. Öte yandan sıkı duruşun kur istikrarını koruması, yabancı yatırımcının geri dönüşü için ön koşul. Bu haftaki büyüme ve enflasyon verileri, endeksin 11.000 puan üzerine kalıcı olarak yerleşip yerleşemeyeceğini belirleyecek.</p></aside>
+<h2 data-bolum="doviz-ve-degerli-madenler">Döviz ve değerli madenler</h2>
+<p><strong>Dolar/TL</strong> gün boyunca 50,80 – 50,82 bandında kontrollü seyrini sürdürdü. <strong>Euro/TL</strong>'deki %0,4'lük düşüş Türkiye'ye özgü değil: ABD'de faiz artırımı beklentisi doları küresel ölçekte güçlendiriyor, euro/dolar paritesi geriliyor.</p>
+<p><strong>Altında</strong> son haftalar sert geçti. Yapay zekâ hisselerindeki çöküşle birlikte kaldıraçlı yatırımcılar teminat açıklarını kapatmak için ellerindeki altını sattı. Goldman Sachs bu durumu, hisse satışlarının ilk evresinde tarihsel olarak sık görülen bir <strong>likidite ihtiyacı</strong> olarak tanımlıyor. Ons altın ocaktaki yaklaşık <strong>5.595 dolarlık</strong> rekordan %30'un üzerinde geriledi ve geçen hafta 3.500 doların altını test etti. Pazartesi günü ons %2'nin üzerinde toparlanarak <strong>3.650 – 3.670 dolar</strong> bandına çıktı. Gram altın ise kurdaki yükseliş sayesinde ons kadar sert düşmedi ve 6.000 TL civarında tutunuyor.</p>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> Gram altındaki hareketin iki bileşeni var: ons fiyatı ve dolar/TL. Bu yıl ons sert düşerken kurun yükselmesi gram altındaki kaybı sınırladı. Kısa vadede ons tarafındaki baskının, teminat çağrılarını tetikleyen hisse piyasası satışları sürdüğü sürece devam etmesi bekleniyor. Fed'in artırım yapması da faiz getirmeyen altın için ek bir baskı unsuru.</p></aside>
+<h2 data-bolum="gayrimenkul">Gayrimenkul</h2>
+<p>TÜİK'in ekim verilerine göre konut satışları geçen yılın aynı ayına göre <strong>%23,3 düşüşle 131.072</strong> adede geriledi. En sert düşüş <strong>ikinci el</strong> satışlarda (<strong>−%28,5</strong>). Yabancılara satış ise <strong>%0,9 artışla 2.259</strong> konut oldu; toplam içindeki payı <strong>%1,7</strong>. Ocak–ekim döneminde yabancılara satış %3,6 azalarak 17.567'ye indi. Ekimde en çok konut alan yabancılar <strong>Rusya</strong> vatandaşları (477 konut).</p>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> Ekim verisi repo ihalelerinin durdurulmasından önceki döneme ait. Fonlamanın %39'a çıkması, bankaların <strong>konut kredisi faizlerinde</strong> beklenen indirimi ötelemesi anlamına geliyor; sektör basını da bu yönde yorumlar yapıyor. Kredi faizleri düşmeden ikinci el piyasasında canlanma beklemek zor. Satıcılar açısından pazarlık payının artacağı, nakit alıcının güçleneceği bir kış dönemi olası.</p></aside>
+<h2 data-bolum="dunya">Dünya</h2>
+<h3>Fed'den faiz artırımı neredeyse kesin</h3>
+<p>ABD Merkez Bankası (Fed) 8–9 Aralık'ta toplanıyor ve vadeli piyasalar <strong>25 baz puanlık artırıma %95'in üzerinde</strong> olasılık veriyor. Artırım, politika faizini <strong>%4,00 – 4,25</strong> aralığına taşıyacak. Fed üyeleri 28 Kasım itibarıyla açıklama yasağı dönemine girdi. Arka plan: ABD ekonomisi üçüncü çeyrekte <strong>yıllık %4,3</strong> büyüdü, işsizlik %4,1'de sabit ve enflasyon genele yayılıyor. Analistler bunun nedenleri olarak İran savaşının petrol etkisini, gümrük tarifelerini ve yapay zekâ veri merkezi yatırımlarını sayıyor. UBS aralıktan sonra mart 2027'de de bir artırım bekliyor. Yatırımcı Bill Ackman ise Fed'in faiz artırımlarını sürdürmesinin ABD'yi ve dünyayı resesyona sokacağı uyarısında bulundu.</p>
+<h3>Petrol: savaş sürerken fiyatlar geriliyor</h3>
+<p>Brent petrol, ekimde İran savaşının tırmanma korkusuyla <strong>110 doların üzerini</strong> görmüştü. Kasımda ise yaklaşık <strong>%20 düşüşle</strong> Haziran'dan bu yana ilk aylık kaybına gidiyor ve pazartesi günü 92 – 95 dolar bandında işlem gördü. Körfez ülkelerinin ihracatı eylül ve ekimde günde yaklaşık <strong>15 milyon varil</strong> ile savaş öncesinden bu yana en yüksek seviyeye çıktı. Hürmüz Boğazı'nda geçişler artarken saldırı sayısı da arttı. Uluslararası Enerji Ajansı (IEA) dördüncü çeyrekte <strong>arz fazlası</strong> öngörüyor.</p>
+<h3>Yapay zekâ hisselerinde düzeltme sürüyor</h3>
+<p>ABD'de yarı iletken hisseleri 6 Ekim'deki zirveden bu yana yaklaşık <strong>%34</strong>, S&amp;P 500 ise yaklaşık <strong>%8</strong> geriledi. Pazartesi açılışında Nasdaq %0,7, S&amp;P 500 %0,5 yükselişle haftaya olumlu başladı. Ancak bu satışın yarattığı teminat baskısı altından gelişen ülke tahvillerine kadar birçok varlığa yayılmış durumda.</p>
+<aside class="not satir-arasi"><p><strong>Satır arası:</strong> Türkiye için küresel tablonun özeti şu: <strong>Fed artırımı ve güçlü dolar</strong> sermaye girişini zorlaştırıyor, <strong>düşen petrol</strong> ise cari açık ve enflasyon tarafında nefes aldırıyor. TCMB'nin sıkı duruşu birincisine, enerji faturasındaki rahatlama ikincisine bağlanıyor. Petrolün 90 doların altında kalıcı hale gelmesi, 2027 enflasyon tahmini açısından en önemli olumlu risk.</p></aside>
+<h2 data-bolum="bu-hafta-ve-sonrasi">Bu hafta ve sonrası</h2>
+<div class="tablo-kap"><table class="takvim"><thead><tr><th>Gün</th><th>Saat</th><th>Olay</th><th>Beklenti / Not</th></tr></thead><tbody><tr><td class="t-gun">Sal 1 Ara</td><td class="t-saat">10:00</td><td>TÜİK 3. çeyrek GSYH</td><td class="t-bek">Beklenti: yıllık %2,7</td></tr><tr><td class="t-gun">Sal 1 Ara</td><td class="t-saat">10:00</td><td>İSO Türkiye imalat PMI</td><td class="t-bek">Sanayide daralma sürüyor mu?</td></tr><tr><td class="t-gun">Sal 1 Ara</td><td class="t-saat">13:00</td><td>Euro Bölgesi kasım öncü TÜFE</td><td class="t-bek">ECB'nin yönü</td></tr><tr><td class="t-gun">Sal 1 Ara</td><td class="t-saat">18:00</td><td>ABD ISM imalat endeksi</td><td class="t-bek">—</td></tr><tr><td class="t-gun">Çar 2 Ara</td><td class="t-saat">16:15</td><td>ABD ADP özel sektör istihdamı</td><td class="t-bek">Cuma öncesi ipucu</td></tr><tr><td class="t-gun">Per 3 Ara</td><td class="t-saat">10:00</td><td>TÜİK kasım enflasyonu</td><td class="t-bek">Yıl sonu beklentisi %30,04</td></tr><tr><td class="t-gun">Per 3 Ara</td><td class="t-saat">14:30</td><td>TCMB haftalık rezervler ve menkul kıymet istatistikleri</td><td class="t-bek">Rezervlerdeki erime durdu mu?</td></tr><tr><td class="t-gun">Per 3 Ara</td><td class="t-saat">18:00</td><td>ABD ISM hizmet endeksi</td><td class="t-bek">—</td></tr><tr><td class="t-gun">Cum 4 Ara</td><td class="t-saat">16:30</td><td>ABD kasım tarım dışı istihdam</td><td class="t-bek">Beklenti ≈90 bin (önceki 165 bin), işsizlik %4,1</td></tr><tr><td class="t-gun">Çar 9 Ara</td><td class="t-saat">22:00</td><td>Fed faiz kararı</td><td class="t-bek">25 bp artış bekleniyor</td></tr><tr><td class="t-gun">Per 10 Ara</td><td class="t-saat">14:00</td><td>TCMB PPK faiz kararı</td><td class="t-bek">Kasım anketi: %35; repo ihalesi kritik</td></tr></tbody></table></div>
+<p>Saatler Türkiye saatidir; veri yayımlayan kurumların duyurusuna göre küçük farklar olabilir.</p>
+<h2 data-bolum="kaynaklar">Kaynaklar</h2>
+<ul><li><a href="https://www.bloomberght.com/piyasa-ozeti-30-kasim-2026-borsa-doviz-altin-ve-kripto-piyasalarindaki-son-durum-pkh-3796122" target="_blank" rel="noopener">Bloomberg HT – Piyasa özeti, 30 Kasım 2026</a></li><li><a href="https://aposto.com/piyasalar/kapanis/2026-11-30" target="_blank" rel="noopener">Aposto – 30 Kasım 2026 piyasa kapanışı</a></li><li><a href="https://paraajansi.com.tr/ekonomi/merkez-bankasi-faizi-degistirmeden-fonlamayi-3-puan-pahalilastirdi-22232100h" target="_blank" rel="noopener">Para Ajansı – Merkez Bankası faizi değiştirmeden fonlamayı 3 puan pahalılaştırdı</a></li><li><a href="https://paraajansi.com.tr/ekonomi/yilin-son-faiz-kararina-iki-hafta-kala-beklentiler-tersine-donuyor-22232106h" target="_blank" rel="noopener">Para Ajansı – Yılın son faiz kararına iki hafta kala beklentiler tersine dönüyor</a></li><li><a href="https://www.foreks.com/haber/detay/6b08d37a4b18523914469ea3/PICNEWS/tr/ekonomistler-tcmb-kararini-degerlendirdi-ortulu-faiz-artisi-27-11-26/" target="_blank" rel="noopener">Foreks – Ekonomistler TCMB kararını değerlendirdi: Örtülü faiz artışı</a></li><li><a href="https://paraajansi.com.tr/gundem/jpmorgan-tcmbden-faiz-indirimi-beklentisini-mart-ayina-erteledi-22232167h" target="_blank" rel="noopener">Para Ajansı – JPMorgan, TCMB'den faiz indirimi beklentisini mart ayına erteledi</a></li><li><a href="https://www.aa.com.tr/tr/ekonomi/tcmb-baskani-karahandan-kuresel-oynakliga-karsi-turk-lirasi-talebine-destek-vurgusu/4141942" target="_blank" rel="noopener">Anadolu Ajansı – Karahan'dan Türk lirası talebine destek vurgusu</a></li><li><a href="https://www.dunya.com/ekonomi/karahandan-rezervlerdeki-dususe-iliskin-aciklama-haberi-849246" target="_blank" rel="noopener">Dünya – Karahan'dan rezervlerdeki düşüşe ilişkin açıklama</a></li><li><a href="https://www.endeks24.com/tcmb-nin-londra-sunumu-swap-haric-net-rezerv-11-8-milyar-dolara-indi" target="_blank" rel="noopener">Endeks24 – TCMB'nin Londra sunumu: swap hariç net rezerv 11,8 milyar dolar</a></li><li><a href="https://www.emlakhaberajansi.com/tcmb-rezervleri-bir-haftada-17-milyar-dolar-azaldi.html" target="_blank" rel="noopener">Emlak Haber Ajansı – TCMB rezervleri bir haftada 17 milyar dolar azaldı</a></li><li><a href="https://paraajansi.com.tr/piyasalar/yabanci-yatirimcilar-tahvil-piyasasinda-satisa-gecti-22232126h" target="_blank" rel="noopener">Para Ajansı – Yabancı yatırımcılar tahvil piyasasında satışa geçti</a></li><li><a href="https://www.dunya.com/ekonomi/buyume-rakamlari-icin-geri-sayim-ekonomistlerin-beklentisi-ne-haberi-849357" target="_blank" rel="noopener">Dünya – Büyüme rakamları için geri sayım</a></li><li><a href="https://uzmanpara.milliyet.com.tr/uzmanpara/piyasanin-yil-sonu-enflasyon-beklentisi-kasimda-yukseldi-7699941" target="_blank" rel="noopener">Milliyet Uzmanpara – Piyasanın yıl sonu enflasyon beklentisi kasımda yükseldi</a></li><li><a href="https://www.yenicaggazetesi.com/tuik-acikladi-ekim-ayinda-konut-satislari-geriledi-131-bin-72-adet-oldu-1091539h.htm" target="_blank" rel="noopener">Yeni Çağ – TÜİK: ekim ayında konut satışları 131 bin 72</a></li><li><a href="https://www.emlakhaberajansi.com/repo-arasi-konut-kredisinde-faiz-indirimi-beklentisini-oteledi.html" target="_blank" rel="noopener">Emlak Haber Ajansı – Repo arası konut kredisinde faiz indirimini öteledi mi?</a></li><li><a href="https://fdd.org/overnight-brief/november-30-2026" target="_blank" rel="noopener">FDD Overnight Brief – 30 Kasım 2026 (Reuters'a atıfla Türkiye–İran gaz anlaşması)</a></li><li><a href="https://www.dailysabah.com/" target="_blank" rel="noopener">Daily Sabah – Türkiye ve Rusya gaz kontratını uzattı</a></li><li><a href="https://www.forbes.com/sites/simonmoore/2026/11/30/fed-rate-hike-on-december-9-firmly-expected/" target="_blank" rel="noopener">Forbes – Fed rate hike on December 9 firmly expected</a></li><li><a href="https://invezz.com/news/2026/11/26/fed-rate-hike-odds-rise-to-almost-100-can-ai-selloff-force-a-rethink/" target="_blank" rel="noopener">Invezz – Fed rate hike odds rise to almost 100%</a></li><li><a href="https://www.cnbc.com/amp/2026/11/30/oil-middle-east-exports-wti-brent-hormuz.html" target="_blank" rel="noopener">CNBC – Oil heads for first monthly loss in five on Middle East exports</a></li><li><a href="https://www.iranintl.com/en/202611304302" target="_blank" rel="noopener">Iran International – Oil prices head for first monthly loss in five months</a></li><li><a href="https://www.foreks.com/haber/detay/6b097f7f95131d72027e5100/PICNEWS/tr/piyasalarda-gelecek-haftanin-gundemi-yogun-turkiye-de-buyume-ve-enflasyon-abd-de-istihdam-verileri-izlenecek-27-11-26/" target="_blank" rel="noopener">Foreks – Gelecek haftanın gündemi: büyüme, enflasyon, ABD istihdamı</a></li></ul></div></article></section>
+  <section id="v-haftalik" data-gorunum="haftalik" hidden><div class="bos"><p>İlk haftalık değerlendirme cumartesi sabahı 08:00'de burada olacak.</p></div></section>
+  <section id="v-arsiv" data-gorunum="arsiv" hidden>
+    <div class="arsiv-bas">
+      <p class="ust-etiket">Arşiv</p>
+      <h1>Geçmiş sayılar</h1>
+      <p>Tüm günlük bültenler ve haftalık değerlendirmeler, en yeniden eskiye.</p>
+    </div>
+    <div class="arsiv-arac">
+      <input id="ara" type="search" aria-label="Arşivde ara" placeholder="Başlık veya özette ara (ör. TCMB, altın, konut)" autocomplete="off">
+      <div class="filtre" role="group" aria-label="Tür">
+        <button type="button" data-filtre="hepsi" aria-pressed="true">Tümü</button>
+        <button type="button" data-filtre="gunluk" aria-pressed="false">Günlük</button>
+        <button type="button" data-filtre="haftalik" aria-pressed="false">Haftalık</button>
+      </div>
+    </div>
+    <div id="arsiv-liste"></div>
+  </section>
+  <section id="v-okuyucu" data-gorunum="okuyucu" hidden>
+    <a class="geri" href="#arsiv">← Arşive dön</a>
+    <div id="okuyucu-ic"></div>
+  </section>
+  <footer class="alt">
+    Son güncelleme: 30 Kasım 2026, Pazartesi. Günlük bülten her akşam 22:00'den sonra, haftalık değerlendirme cumartesi sabahı 08:00'e kadar yenilenir (Türkiye saati).
+    Rakamlar derleme anındaki verilerdir; kaynaklar her sayının sonunda listelenir. Bu bülten yatırım tavsiyesi değildir.
+  </footer>
+</main>
+
+<script id="liste-veri" type="application/json">[{"id": "g-2026-11-30", "tur": "gunluk", "tarih": "2026-11-30", "tarih_yazi": "30 Kasım 2026, Pazartesi", "baslik": "Faiz %36, fonlama %39: Merkez Bankası indirim yapmadan sıkılaştırdı", "ozet": "Borsa yatay-eksi kapandı, dolar 50,8 TL'de sakin. Asıl hikâye, TCMB'nin repo ihalelerini durdurmasıyla fiilen pahalanan fonlama ve eriyen rezervler. Yarın büyüme, perşembe enflasyon verisi geliyor.", "kapsam": "", "okuma": 10}]</script>
+<script>
+(function () {
+  var GUNLUK_ID = "g-2026-11-30";
+  var HAFTALIK_ID = "";
+  var liste = [];
+  try { liste = JSON.parse(document.getElementById("liste-veri").textContent); } catch (e) {}
+  var AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  var kok = document.documentElement;
+
+  // Yazı boyutu (yalnızca bu tarayıcıda hatırlanır)
+  var boyut = 1;
+  try { var b = localStorage.getItem("sa-boyut"); if (b !== null) boyut = Math.max(0, Math.min(3, +b)); } catch (e) {}
+  function boyutUygula() {
+    kok.setAttribute("data-boyut", String(boyut));
+    try { localStorage.setItem("sa-boyut", String(boyut)); } catch (e) {}
+  }
+  boyutUygula();
+  document.getElementById("kucult").addEventListener("click", function () { boyut = Math.max(0, boyut - 1); boyutUygula(); });
+  document.getElementById("buyut").addEventListener("click", function () { boyut = Math.min(3, boyut + 1); boyutUygula(); });
+
+  // Görünümler
+  var gorunumler = document.querySelectorAll("[data-gorunum]");
+  function goster(ad, sekme) {
+    gorunumler.forEach(function (g) { g.hidden = g.getAttribute("data-gorunum") !== ad; });
+    document.querySelectorAll(".sekmeler a").forEach(function (a) {
+      if (a.getAttribute("data-sekme") === sekme) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  var onbellek = {};
+  function sayiAc(id) {
+    var kayit = liste.find(function (s) { return s.id === id; });
+    var sekme = kayit && kayit.tur === "haftalik" ? "haftalik" : (id.charAt(0) === "h" ? "haftalik" : "gunluk");
+    var ic = document.getElementById("okuyucu-ic");
+    goster("okuyucu", sekme);
+    window.scrollTo(0, 0);
+    if (onbellek[id]) { ic.innerHTML = onbellek[id]; return; }
+    ic.innerHTML = '<div class="bos"><p>Sayı yükleniyor…</p></div>';
+    fetch("arsiv/" + id + ".json")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (s) { onbellek[id] = s.html; ic.innerHTML = s.html; })
+      .catch(function () {
+        ic.innerHTML = '<div class="bos"><p>Bu sayı şu an yüklenemedi. Sayfayı yenileyip tekrar deneyin ya da arşivden başka bir sayı seçin.</p></div>';
+      });
+  }
+
+  function yonlendir() {
+    var h = (location.hash || "").slice(1);
+    if (h === "haftalik") { goster("haftalik", "haftalik"); return; }
+    if (h === "arsiv") { goster("arsiv", "arsiv"); return; }
+    if (/^[gh]-\d{4}-\d{2}-\d{2}$/.test(h)) {
+      if (h === GUNLUK_ID) { goster("gunluk", "gunluk"); return; }
+      if (h === HAFTALIK_ID) { goster("haftalik", "haftalik"); return; }
+      sayiAc(h); return;
+    }
+    goster("gunluk", "gunluk");
+  }
+  window.addEventListener("hashchange", function () { yonlendir(); window.scrollTo(0, 0); });
+
+  // İçindekiler: hash'i değiştirmeden bölüme kaydır
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-hedef]");
+    if (!a) return;
+    e.preventDefault();
+    var makale = a.closest("article");
+    var hedef = makale && makale.querySelector('[data-bolum="' + a.getAttribute("data-hedef") + '"]');
+    if (hedef) hedef.scrollIntoView({ block: "start" });
+  });
+
+  // Arşiv listesi
+  var filtre = "hepsi";
+  var ara = document.getElementById("ara");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function kucuk(s) { return String(s).toLocaleLowerCase("tr"); }
+  function arsivCiz() {
+    var q = kucuk(ara.value.trim());
+    var gruplar = {};
+    var sira = [];
+    liste.forEach(function (s) {
+      if (filtre !== "hepsi" && s.tur !== filtre) return;
+      if (q && kucuk(s.baslik + " " + s.ozet).indexOf(q) === -1) return;
+      var p = s.tarih.split("-");
+      var anahtar = AYLAR[+p[1] - 1] + " " + p[0];
+      if (!gruplar[anahtar]) { gruplar[anahtar] = []; sira.push(anahtar); }
+      gruplar[anahtar].push(s);
+    });
+    var hedef = document.getElementById("arsiv-liste");
+    if (!sira.length) { hedef.innerHTML = '<div class="bos"><p>Aramanızla eşleşen sayı yok.</p></div>'; return; }
+    hedef.innerHTML = sira.map(function (ay) {
+      return '<div class="ay"><h2>' + esc(ay) + "</h2><ul>" + gruplar[ay].map(function (s) {
+        var p = s.tarih.split("-");
+        return '<li><a href="#' + esc(s.id) + '"><span class="a-tarih"><span class="a-tur">' +
+          (s.tur === "haftalik" ? "Haftalık" : "Günlük") + "</span>" + (+p[2]) + " " + AYLAR[+p[1] - 1] +
+          '</span><span class="a-baslik">' + esc(s.baslik) + '</span><span class="a-ozet">' + esc(s.ozet) + "</span></a></li>";
+      }).join("") + "</ul></div>";
+    }).join("");
+  }
+  ara.addEventListener("input", arsivCiz);
+  document.querySelectorAll("[data-filtre]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      filtre = btn.getAttribute("data-filtre");
+      document.querySelectorAll("[data-filtre]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      arsivCiz();
+    });
+  });
+
+  arsivCiz();
+  yonlendir();
+})();
+</script>
